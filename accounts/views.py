@@ -1,9 +1,22 @@
-# ...existing imports...
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login as auth_login
 from django.contrib import messages
 from django import forms
 
 # ...existing code...
+# Edit note view
+from django.shortcuts import render
+@login_required
+def edit_note(request, note_id):
+	note = get_object_or_404(Note, id=note_id, user=request.user)
+	if request.method == 'POST':
+		form = NoteForm(request.POST, instance=note)
+		if form.is_valid():
+			form.save()
+			return redirect('home')
+	else:
+		form = NoteForm(instance=note)
+	return render(request, 'edit_note.html', {'form': form, 'note': note})
 from django.contrib.auth import logout as auth_logout
 
 # Logout view
@@ -71,7 +84,7 @@ def create_note(request):
 			return redirect('home')
 	else:
 		form = NoteForm()
-	return render(request, 'accounts/create_note.html', {'form': form})
+	return render(request, 'create_note.html', {'form': form})
 
 # Delete note view
 from django.shortcuts import get_object_or_404, redirect
